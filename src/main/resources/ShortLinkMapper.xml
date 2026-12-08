@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.shortlink.mapper.ShortLinkMapper">
+
+    <!-- 批量标记过期：只处理未失效的记录，天然幂等 -->
+    <update id="markExpired">
+        UPDATE t_short_link
+        SET status = 0,
+            update_time = CURRENT_TIMESTAMP
+        WHERE status = 1
+          AND deleted = 0
+          AND expire_time IS NOT NULL
+          AND expire_time &lt; #{now}
+        ORDER BY id
+        LIMIT #{limit}
+    </update>
+
+    <!-- 查询已过期的短码，用于清缓存 -->
+    <select id="selectExpiredShortCodes" resultType="java.lang.String">
+        SELECT short_code
+        FROM t_short_link
+        WHERE status = 0
+          AND deleted = 0
+          AND expire_time IS NOT NULL
+          AND expire_time &lt; #{now}
+        ORDER BY id
+        LIMIT #{limit}
+    </select>
+
+</mapper>

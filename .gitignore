@@ -1,0 +1,57 @@
+# ---------- Maven / 编译输出 ----------
+target/
+build/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
+
+# ---------- 本地私有配置（含数据库/Redis/MQ 账号密码，禁止提交） ----------
+application-local.yml
+application-*.local.yml
+application-prod.yml
+application-secret.yml
+.env
+.env.*
+*.env
+!.env.example
+/config/
+
+# ---------- 日志 ----------
+logs/
+*.log
+*.log.*
+
+# ---------- IntelliJ IDEA ----------
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# ---------- Eclipse / Spring Tool Suite ----------
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# ---------- NetBeans ----------
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# ---------- VS Code ----------
+.vscode/
+
+# ---------- 系统文件 ----------
+.DS_Store
+Thumbs.db
+desktop.ini

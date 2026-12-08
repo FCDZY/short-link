@@ -1,0 +1,87 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: short-link
+  # 可选加载本地私有配置，application-local.yml 已被 .gitignore 忽略
+  config:
+    import: optional:file:./application-local.yml
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:shortlink}?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  # ✅ 原生 Redis 配置：前缀改为 spring.data.redis
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 5000ms
+      client-type: lettuce
+      lettuce:
+        shutdown-timeout: 200ms
+        pool:
+          enabled: true
+          max-size: 32
+          max-idle: 16
+          min-idle: 4
+          max-wait: 3000ms
+
+# ✅ Redisson 配置：单机模式，地址与密码复用上面的 Redis 环境变量
+redisson:
+  config: |
+    singleServerConfig:
+      address: redis://${REDIS_HOST:127.0.0.1}:${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      timeout: 3000
+      connectTimeout: 10000
+      connectionPoolSize: 16
+      connectionMinimumIdleSize: 4
+
+mybatis-plus:
+  mapper-locations: classpath:*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+rocketmq:
+  name-server: ${ROCKETMQ_NAME_SERVER:127.0.0.1:9876}
+  producer:
+    group: ${ROCKETMQ_PRODUCER_GROUP:short-link-producer-group}
+    enable-msg-trace: true
+    send-message-timeout: 3000
+    max-message-size: 4096
+
+# 业务参数（均可在环境变量或 application-local.yml 中覆盖）
+short-link:
+  # 短链前缀，用于拼接返回的短链；跳转接口为 /s/{shortCode}，故默认带上 /s
+  domain: ${SHORT_LINK_DOMAIN:http://localhost:8080/s}
+  # 短链默认有效期（天）
+  default-expire-days: 30
+  cache:
+    # 短链映射缓存 TTL（秒）
+    ttl-seconds: 3600
+    # 空值/过期标记缓存 TTL（秒）
+    null-ttl-seconds: 60
+    bloom:
+      # 布隆过滤器预估元素个数
+      expected-insertions: 1000000
+      # 布隆过滤器误判率
+      false-probability: 0.01
+  rate-limit:
+    # 单 IP 每分钟最大创建次数
+    create-per-minute: 30
+  lock:
+    # 分布式锁等待时间（毫秒）
+    wait-time-ms: 3000
+    # 分布式锁租约时间（毫秒）
+    lease-time-ms: 10000
